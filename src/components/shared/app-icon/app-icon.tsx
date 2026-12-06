@@ -39,12 +39,19 @@ type AppIconProps = {
   tintColor?: string;
 };
 
-const fontReady = loadAsync({
-  [regular.name]: { uri: regular.font } as FontSource,
-}).then(
-  () => true,
-  () => false,
-);
+let fontReady: Promise<boolean> | null = null;
+
+function loadIconFont() {
+  if (!fontReady) {
+    fontReady = loadAsync({
+      [regular.name]: { uri: regular.font } as FontSource,
+    }).then(
+      () => true,
+      () => false,
+    );
+  }
+  return fontReady;
+}
 
 export function AppIcon({ name, size = 22, tintColor = colors.ink }: AppIconProps) {
   const symbol = symbols[name];
@@ -67,7 +74,7 @@ function CenteredSymbol({ glyph, size, tintColor }: { glyph: number; size: numbe
 
   useEffect(() => {
     let active = true;
-    fontReady.then((loaded) => {
+    loadIconFont().then((loaded) => {
       if (active && loaded) {
         setReady(true);
       }
