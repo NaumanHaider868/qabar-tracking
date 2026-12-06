@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, spacing } from '@/theme';
+import { colors, fonts, spacing } from '@/theme';
 
 export const styles = StyleSheet.create({
   header: {
@@ -18,6 +18,7 @@ export const styles = StyleSheet.create({
     gap: 2,
   },
   eyebrow: {
+    fontFamily: fonts.roboto,
     fontSize: 14,
     lineHeight: 18,
     color: colors.inkSoft,

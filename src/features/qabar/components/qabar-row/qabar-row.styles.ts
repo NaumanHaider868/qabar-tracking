@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { cardShadow, colors, spacing } from '@/theme';
+import { cardShadow, colors, fonts, spacing } from '@/theme';
 
 export const styles = StyleSheet.create({
   row: {
@@ -22,6 +22,7 @@ export const styles = StyleSheet.create({
     gap: 2,
   },
   plot: {
+    fontFamily: fonts.roboto,
     color: colors.sky,
     fontSize: 16,
     lineHeight: 22,

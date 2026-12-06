@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 export const styles = StyleSheet.create({
   bar: {
@@ -27,6 +27,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.skySoft,
   },
   label: {
+    fontFamily: fonts.roboto,
     fontSize: 11,
     lineHeight: 14,
     color: colors.inkSoft,

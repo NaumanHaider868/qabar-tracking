@@ -36,13 +36,14 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.sky,
   },
   name: {
+    fontFamily: fonts.roboto,
     flex: 1,
     fontSize: 16,
     lineHeight: 22,
     color: colors.ink,
   },
   time: {
-    fontFamily: fonts.serif,
+    fontFamily: fonts.poppins,
     fontSize: 16,
     lineHeight: 22,
     color: colors.ink,

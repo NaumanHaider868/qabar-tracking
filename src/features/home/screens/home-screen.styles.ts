@@ -10,12 +10,13 @@ export const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   greeting: {
+    fontFamily: fonts.roboto,
     fontSize: 15,
     lineHeight: 20,
     color: colors.inkSoft,
   },
   date: {
-    fontFamily: fonts.serif,
+    fontFamily: fonts.poppins,
     fontSize: 28,
     lineHeight: 34,
     color: colors.ink,
@@ -56,6 +57,7 @@ export const styles = StyleSheet.create({
     transform: [{ rotate: '45deg' }],
   },
   kicker: {
+    fontFamily: fonts.roboto,
     color: colors.onSkyMuted,
     fontSize: 11,
     letterSpacing: 1.4,
@@ -70,19 +72,20 @@ export const styles = StyleSheet.create({
     zIndex: 1,
   },
   heroName: {
-    fontFamily: fonts.serif,
+    fontFamily: fonts.poppins,
     fontSize: 42,
     lineHeight: 46,
     color: colors.onSky,
   },
   heroTime: {
-    fontFamily: fonts.serif,
+    fontFamily: fonts.poppins,
     fontSize: 22,
     lineHeight: 26,
     color: colors.onSky,
     textAlign: 'right',
   },
   heroLead: {
+    fontFamily: fonts.roboto,
     color: colors.onSkyMuted,
     fontSize: 13,
     lineHeight: 18,
@@ -106,12 +109,13 @@ export const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   endLabel: {
+    fontFamily: fonts.roboto,
     color: colors.onSkyMuted,
     fontSize: 12,
     lineHeight: 16,
   },
   section: {
-    fontFamily: fonts.serif,
+    fontFamily: fonts.poppins,
     fontSize: 24,
     lineHeight: 30,
     color: colors.ink,
@@ -126,6 +130,7 @@ export const styles = StyleSheet.create({
     ...cardShadow,
   },
   ayahKicker: {
+    fontFamily: fonts.roboto,
     color: colors.sky,
     fontSize: 11,
     letterSpacing: 1.3,
@@ -148,6 +153,7 @@ export const styles = StyleSheet.create({
     flex: 1,
   },
   ayahRef: {
+    fontFamily: fonts.roboto,
     color: colors.inkSoft,
     fontSize: 13,
   },

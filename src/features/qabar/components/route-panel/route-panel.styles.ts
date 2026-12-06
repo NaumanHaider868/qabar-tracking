@@ -13,7 +13,7 @@ export const styles = StyleSheet.create({
     ...cardShadow,
   },
   summary: {
-    fontFamily: fonts.serif,
+    fontFamily: fonts.poppins,
     fontSize: 26,
     lineHeight: 32,
     color: colors.ink,
@@ -51,6 +51,7 @@ export const styles = StyleSheet.create({
     gap: 2,
   },
   stepTitle: {
+    fontFamily: fonts.roboto,
     fontSize: 16,
     lineHeight: 22,
     color: colors.ink,

@@ -11,12 +11,13 @@ export const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   title: {
-    fontFamily: fonts.serif,
+    fontFamily: fonts.poppins,
     fontSize: 22,
     lineHeight: 28,
     color: colors.ink,
   },
   action: {
+    fontFamily: fonts.roboto,
     fontSize: 15,
     lineHeight: 20,
     color: colors.sky,

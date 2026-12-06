@@ -60,6 +60,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.sky,
   },
   badgeText: {
+    fontFamily: fonts.roboto,
     color: colors.sky,
     fontSize: 12,
     lineHeight: 14,
@@ -92,12 +93,14 @@ export const styles = StyleSheet.create({
     gap: 1,
   },
   playerTitle: {
+    fontFamily: fonts.roboto,
     color: colors.onSky,
     fontSize: 15,
     lineHeight: 20,
     fontWeight: '600',
   },
   playerMeta: {
+    fontFamily: fonts.roboto,
     color: colors.onSkyMuted,
     fontSize: 12,
     lineHeight: 16,
@@ -105,7 +108,7 @@ export const styles = StyleSheet.create({
   translation: {
     paddingHorizontal: spacing.xl,
     paddingBottom: spacing.sm,
-    fontFamily: fonts.serif,
+    fontFamily: fonts.poppins,
     fontSize: 15,
     lineHeight: 22,
     color: colors.inkSoft,

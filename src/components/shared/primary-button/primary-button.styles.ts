@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, spacing } from '@/theme';
+import { colors, fonts, spacing } from '@/theme';
 
 export const styles = StyleSheet.create({
   button: {
@@ -26,11 +26,13 @@ export const styles = StyleSheet.create({
     opacity: 0.45,
   },
   solidLabel: {
+    fontFamily: fonts.roboto,
     color: colors.surface,
     fontSize: 16,
     lineHeight: 22,
   },
   quietLabel: {
+    fontFamily: fonts.roboto,
     color: colors.sky,
     fontSize: 16,
     lineHeight: 22,

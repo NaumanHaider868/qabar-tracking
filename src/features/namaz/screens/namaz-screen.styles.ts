@@ -8,12 +8,13 @@ export const styles = StyleSheet.create({
     gap: 2,
   },
   name: {
+    fontFamily: fonts.roboto,
     color: colors.sky,
     fontSize: 16,
     lineHeight: 22,
   },
   clock: {
-    fontFamily: fonts.serif,
+    fontFamily: fonts.poppins,
     fontSize: 48,
     lineHeight: 54,
     color: colors.ink,

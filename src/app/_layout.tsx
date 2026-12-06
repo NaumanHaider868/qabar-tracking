@@ -1,10 +1,27 @@
+import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 
 import { AppProvider } from '@/state';
-import { colors } from '@/theme';
+import { appFonts, colors, fonts } from '@/theme';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
+  const [loaded, error] = useFonts(appFonts);
+
+  useEffect(() => {
+    if (loaded || error) {
+      SplashScreen.hideAsync().catch(() => {});
+    }
+  }, [loaded, error]);
+
+  if (!loaded && !error) {
+    return null;
+  }
+
   return (
     <AppProvider>
       <StatusBar style="dark" />
@@ -16,6 +33,7 @@ export default function RootLayout() {
           headerTransparent: false,
           headerTitleStyle: {
             color: colors.ink,
+            fontFamily: fonts.poppins,
             fontSize: 17,
             fontWeight: '600',
           },

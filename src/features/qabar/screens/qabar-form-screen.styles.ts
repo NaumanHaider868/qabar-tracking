@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, spacing } from '@/theme';
+import { colors, fonts, spacing } from '@/theme';
 
 export const styles = StyleSheet.create({
   flex: {
@@ -18,6 +18,7 @@ export const styles = StyleSheet.create({
     gap: 2,
   },
   eyebrow: {
+    fontFamily: fonts.roboto,
     fontSize: 14,
     lineHeight: 18,
     color: colors.inkSoft,
@@ -26,6 +27,7 @@ export const styles = StyleSheet.create({
     gap: spacing.lg,
   },
   label: {
+    fontFamily: fonts.roboto,
     fontSize: 14,
     lineHeight: 18,
     color: colors.inkSoft,
@@ -49,6 +51,7 @@ export const styles = StyleSheet.create({
     borderColor: colors.sky,
   },
   choiceLabel: {
+    fontFamily: fonts.roboto,
     fontSize: 15,
     lineHeight: 20,
     color: colors.ink,
@@ -65,16 +68,19 @@ export const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   dateValue: {
+    fontFamily: fonts.roboto,
     fontSize: 16,
     lineHeight: 22,
     color: colors.ink,
   },
   dateHint: {
+    fontFamily: fonts.roboto,
     fontSize: 16,
     lineHeight: 22,
     color: colors.hint,
   },
   dateDone: {
+    fontFamily: fonts.roboto,
     marginTop: spacing.sm,
     fontSize: 15,
     lineHeight: 20,
@@ -95,6 +101,7 @@ export const styles = StyleSheet.create({
     borderColor: colors.sky,
   },
   locationTitle: {
+    fontFamily: fonts.roboto,
     fontSize: 16,
     lineHeight: 22,
     color: colors.ink,
@@ -112,12 +119,14 @@ export const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   moreTitle: {
+    fontFamily: fonts.roboto,
     fontSize: 16,
     lineHeight: 22,
     color: colors.ink,
     fontWeight: '600',
   },
   moreHint: {
+    fontFamily: fonts.roboto,
     fontSize: 14,
     lineHeight: 18,
     color: colors.sky,
