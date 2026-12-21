@@ -1,28 +1,77 @@
-import { router, type Href } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { router, useFocusEffect, type Href } from "expo-router";
+import { useCallback, useState } from "react";
+import { Pressable, Text, View } from "react-native";
 
-import { AppText, RoundButton, Screen } from '@/components/shared';
-import { prayerScheduleMock } from '@/features/namaz/data';
-import { PrayerLine } from '@/features/namaz/components/prayer-line';
-import { findNextPrayer, formatPrayerLead, prayerProgress } from '@/features/namaz/lib/next-prayer';
-import { prayerLabel } from '@/features/namaz/lib/prayer-label';
-import { surahsMock } from '@/features/quran/data';
-import { findSurah } from '@/features/quran/lib/find-surah';
-import { useNow } from '@/hooks/use-now';
-import { clockToMinutes, formatClock } from '@/lib/format-clock';
-import { formatDayMonth, greetingFor } from '@/lib/format-date';
-import { useApp } from '@/state';
+import { AppText, RoundButton, Screen } from "@/components/shared";
+import { PrayerLine } from "@/features/namaz/components/prayer-line";
+import {
+    findNextPrayer,
+    formatPrayerLead,
+    prayerProgress,
+} from "@/features/namaz/lib/next-prayer";
+import { prayerLabel } from "@/features/namaz/lib/prayer-label";
+import { useNow } from "@/hooks/use-now";
+import { apiMessage, getPrayerSchedule, getReading } from "@/lib/api";
+import { clockToMinutes, formatClock } from "@/lib/format-clock";
+import { formatDayMonth, greetingFor } from "@/lib/format-date";
+import { useSession } from "@/state";
+import type { DailyPrayerSchedule, ReadingProgress } from "@/types";
 
-import { styles } from './home-screen.styles';
+import { styles } from "./home-screen.styles";
 
 export function HomeScreen() {
   const now = useNow();
-  const { reading } = useApp();
-  const next = findNextPrayer(prayerScheduleMock.prayers, now);
-  const { previous, progress } = prayerProgress(prayerScheduleMock.prayers, now);
+  const { signOut } = useSession();
+  const [schedule, setSchedule] = useState<DailyPrayerSchedule | null>(null);
+  const [reading, setReading] = useState<ReadingProgress | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      Promise.all([getPrayerSchedule(), getReading()])
+        .then(([nextSchedule, nextReading]) => {
+          if (!active) {
+            return;
+          }
+          setSchedule(nextSchedule);
+          setReading(nextReading);
+          setError(null);
+        })
+        .catch((caught: unknown) => {
+          if (!active) {
+            return;
+          }
+          setError(apiMessage(caught));
+        });
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
+
+  const next = schedule ? findNextPrayer(schedule.prayers, now) : null;
+  const progress =
+    schedule && next ? prayerProgress(schedule.prayers, now) : null;
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
-  const surah = findSurah(reading.surahId) ?? surahsMock[0];
-  const ayah = surah?.ayahs.find((item) => item.number === reading.ayahNumber) ?? surah?.ayahs[0];
+
+  async function logout() {
+    if (signingOut) return;
+    setSigningOut(true);
+    setError(null);
+    try {
+      await signOut();
+    } catch (caught) {
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "Could not sign out. Please try again.",
+      );
+    } finally {
+      setSigningOut(false);
+    }
+  }
 
   return (
     <Screen bottomInset={false} topInset>
@@ -30,60 +79,93 @@ export function HomeScreen() {
         <View>
           <Text style={styles.greeting}>{greetingFor(now)}</Text>
           <Text style={styles.date}>{formatDayMonth(now)}</Text>
+          <AppText
+            onPress={signingOut ? undefined : () => void logout()}
+            variant="meta"
+          >
+            {signingOut ? "Signing out…" : "Sign out"}
+          </AppText>
         </View>
         <RoundButton
           accessibilityLabel="Visit history"
           icon="bell"
-          onPress={() => router.navigate('/visits' as Href)}
+          onPress={() => router.navigate("/visits" as Href)}
         />
       </View>
 
-      <View style={styles.hero}>
-        <View pointerEvents="none" style={styles.pattern}>
-          <View style={styles.diamond} />
-          <View style={styles.diamondInner} />
-        </View>
-        <Text style={styles.kicker}>NEXT PRAYER</Text>
-        <View style={styles.heroRow}>
-          <Text style={styles.heroName}>{prayerLabel(next.prayer.name)}</Text>
-          <View>
-            <Text style={styles.heroTime}>{formatClock(next.prayer.time)}</Text>
-            <Text style={styles.heroLead}>{formatPrayerLead(next)}</Text>
+      {error ? <AppText variant="meta">{error}</AppText> : null}
+      {!error && (!schedule || !next || !progress) ? (
+        <AppText variant="meta">Loading…</AppText>
+      ) : schedule && next && progress ? (
+        <View style={styles.hero}>
+          <View pointerEvents="none" style={styles.pattern}>
+            <View style={styles.diamond} />
+            <View style={styles.diamondInner} />
+          </View>
+          <Text style={styles.kicker}>NEXT PRAYER</Text>
+          <View style={styles.heroRow}>
+            <Text style={styles.heroName}>{prayerLabel(next.prayer.name)}</Text>
+            <View>
+              <Text style={styles.heroTime}>
+                {formatClock(next.prayer.time)}
+              </Text>
+              <Text style={styles.heroLead}>{formatPrayerLead(next)}</Text>
+            </View>
+          </View>
+          <View style={styles.track}>
+            <View
+              style={[
+                styles.fill,
+                { width: `${Math.round(progress.progress * 100)}%` },
+              ]}
+            />
+          </View>
+          <View style={styles.ends}>
+            <Text style={styles.endLabel}>
+              {prayerLabel(progress.previous.name)}{" "}
+              {formatClock(progress.previous.time)}
+            </Text>
+            <Text style={styles.endLabel}>
+              {prayerLabel(next.prayer.name)} {formatClock(next.prayer.time)}
+            </Text>
           </View>
         </View>
-        <View style={styles.track}>
-          <View style={[styles.fill, { width: `${Math.round(progress * 100)}%` }]} />
-        </View>
-        <View style={styles.ends}>
-          <Text style={styles.endLabel}>
-            {prayerLabel(previous.name)} {formatClock(previous.time)}
-          </Text>
-          <Text style={styles.endLabel}>
-            {prayerLabel(next.prayer.name)} {formatClock(next.prayer.time)}
-          </Text>
-        </View>
-      </View>
+      ) : null}
 
-      <Text style={styles.section}>Today’s prayers</Text>
-      {prayerScheduleMock.prayers.map((prayer) => {
-        const active = prayer.name === next.prayer.name;
-        const passed = !active && (next.isTomorrow || clockToMinutes(prayer.time) < nowMinutes);
-        return <PrayerLine key={prayer.name} active={active} passed={passed} prayer={prayer} />;
-      })}
+      {schedule && next ? (
+        <>
+          <Text style={styles.section}>Today’s prayers</Text>
+          {schedule.prayers.map((prayer) => {
+            const active = prayer.name === next.prayer.name;
+            const passed =
+              !active &&
+              (next.isTomorrow || clockToMinutes(prayer.time) < nowMinutes);
+            return (
+              <PrayerLine
+                key={prayer.name}
+                active={active}
+                passed={passed}
+                prayer={prayer}
+              />
+            );
+          })}
+        </>
+      ) : null}
 
-      {surah && ayah ? (
+      {reading ? (
         <Pressable
           accessibilityRole="button"
-          onPress={() => router.push(`/surah/${surah.id}` as Href)}
-          style={styles.ayah}>
+          onPress={() => router.push(`/surah/${reading.surahId}` as Href)}
+          style={styles.ayah}
+        >
           <Text style={styles.ayahKicker}>AYAH OF THE DAY</Text>
-          <Text style={styles.ayahArabic}>{ayah.arabic}</Text>
+          <Text style={styles.ayahArabic}>{reading.arabic}</Text>
           <View style={styles.ayahFoot}>
             <AppText style={styles.ayahTranslation} variant="meta">
-              {ayah.translation}
+              {reading.translation}
             </AppText>
             <Text style={styles.ayahRef}>
-              {surah.number}:{ayah.number}
+              {reading.surahNumber}:{reading.ayahNumber}
             </Text>
           </View>
         </Pressable>
