@@ -3,21 +3,18 @@ import { Pressable, View } from 'react-native';
 
 import { AppText } from '@/components/shared';
 import { activityLabel } from '@/features/visit/lib/activity-label';
-import { visitsNewestFirst } from '@/features/visit/lib/sort-visits';
 import { formatVisitDate } from '@/lib/format-date';
-import { useApp } from '@/state';
-import type { Qabar } from '@/types';
+import type { Qabar, Visit } from '@/types';
 
 import { relationshipLabel } from '../../lib/relationship-label';
 import { styles } from './qabar-row.styles';
 
 type QabarRowProps = {
   qabar: Qabar;
+  lastVisit: Visit | null;
 };
 
-export function QabarRow({ qabar }: QabarRowProps) {
-  const { visits } = useApp();
-  const lastVisit = visitsNewestFirst(visits.filter((visit) => visit.qabarId === qabar.id))[0];
+export function QabarRow({ qabar, lastVisit }: QabarRowProps) {
   const place = [relationshipLabel(qabar.relationship), qabar.cemeteryName].filter(Boolean).join(' · ');
   const when = qabar.passedOn ? formatVisitDate(qabar.passedOn) : '';
   const lastVisitText = lastVisit
