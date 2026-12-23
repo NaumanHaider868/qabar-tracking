@@ -1,6 +1,6 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet } from "react-native";
 
-import { colors, spacing } from '@/theme';
+import { colors, spacing } from "@/theme";
 
 export const styles = StyleSheet.create({
   field: {
@@ -10,6 +10,9 @@ export const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 18,
     color: colors.inkSoft,
+  },
+  inputWrap: {
+    position: "relative",
   },
   input: {
     backgroundColor: colors.surface,
@@ -22,8 +25,23 @@ export const styles = StyleSheet.create({
     lineHeight: 22,
     color: colors.ink,
   },
+  inputWithAction: {
+    paddingRight: 82,
+  },
+  rightAction: {
+    position: "absolute",
+    right: spacing.sm,
+    top: 0,
+    bottom: 0,
+    justifyContent: "center",
+  },
   multiline: {
     minHeight: 96,
-    textAlignVertical: 'top',
+    textAlignVertical: "top",
+  },
+  error: {
+    color: "#A03A3A",
+    fontSize: 13,
+    lineHeight: 18,
   },
 });
