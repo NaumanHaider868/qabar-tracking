@@ -4,10 +4,10 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { AppIcon, AppText, RoundButton } from '@/components/shared';
 import { useScreenInsets } from '@/hooks/use-screen-insets';
+import { apiMessage, getReading, getSurah, saveReading } from '@/lib/api';
 import { colors } from '@/theme';
-import { useApp } from '@/state';
+import type { Surah } from '@/types';
 
-import { findSurah } from '../lib/find-surah';
 import { styles } from './quran-reader-screen.styles';
 
 type QuranReaderScreenProps = {
@@ -16,19 +16,44 @@ type QuranReaderScreenProps = {
 
 export function QuranReaderScreen({ surahId }: QuranReaderScreenProps) {
   const insets = useScreenInsets();
-  const { reading, setReading } = useApp();
-  const surah = findSurah(surahId);
-  const [ayahNumber, setAyahNumber] = useState(() =>
-    surah && reading.surahId === surah.id ? reading.ayahNumber : 1,
-  );
+  const [surah, setSurah] = useState<Surah | null>(null);
+  const [ayahNumber, setAyahNumber] = useState(1);
   const [playing, setPlaying] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!surahId) {
+      return;
+    }
+    let active = true;
+    Promise.all([getSurah(surahId), getReading()])
+      .then(([nextSurah, reading]) => {
+        if (!active) {
+          return;
+        }
+        setSurah(nextSurah);
+        setAyahNumber(reading.surahId === nextSurah.id ? reading.ayahNumber : 1);
+        setError(null);
+      })
+      .catch((caught: unknown) => {
+        if (!active) {
+          return;
+        }
+        setError(apiMessage(caught));
+      });
+    return () => {
+      active = false;
+    };
+  }, [surahId]);
 
   useEffect(() => {
     if (!surah) {
       return;
     }
-    setReading({ surahId: surah.id, ayahNumber });
-  }, [ayahNumber, setReading, surah]);
+    void saveReading({ surahId: surah.id, ayahNumber }).catch((caught: unknown) => {
+      setError(apiMessage(caught));
+    });
+  }, [ayahNumber, surah]);
 
   useEffect(() => {
     if (!playing || !surah) {
@@ -46,14 +71,16 @@ export function QuranReaderScreen({ surahId }: QuranReaderScreenProps) {
     return () => clearInterval(timer);
   }, [playing, surah]);
 
-  if (!surah) {
+  if (!surahId || !surah) {
     return (
       <View
         style={[
           styles.root,
           { paddingTop: insets.top + 16, paddingBottom: insets.bottom, paddingHorizontal: 22 },
         ]}>
-        <AppText variant="title">This surah is not in the reading list.</AppText>
+        <AppText variant="title">
+          {error ?? (surahId ? 'Loading…' : 'This surah is not in the reading list.')}
+        </AppText>
       </View>
     );
   }
@@ -90,6 +117,7 @@ export function QuranReaderScreen({ surahId }: QuranReaderScreenProps) {
       </ScrollView>
 
       {ayah ? <Text style={styles.translation}>{ayah.translation}</Text> : null}
+      {error ? <AppText variant="meta">{error}</AppText> : null}
 
       <View style={styles.player}>
         <Pressable
