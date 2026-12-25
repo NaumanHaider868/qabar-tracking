@@ -25,7 +25,7 @@ export function VisitEntry({ visit, qabarName, cemeteryName }: VisitEntryProps) 
       <AppText variant="meta">{formatVisitDate(visit.visitedOn)}</AppText>
       <AppText variant="name">{qabarName}</AppText>
       <AppText variant="meta">{place}</AppText>
-      <AppText variant="body">{visit.note}</AppText>
+      {visit.note ? <AppText variant="body">{visit.note}</AppText> : null}
     </Pressable>
   );
 }
